@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Approval Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="container">
+            <header class="page-header">
+                <span class="eyebrow">LOAN APPLICATION</span>
+                <h1>Loan Approval Prediction</h1>
+                <p>Enter the applicant details below to get a model prediction.</p>
+            </header>
+
+            <div class="progress-section">
+                <div class="progress-copy">
+                    <span>Application details</span>
+                    <span id="progress-label">0% complete</span>
+                </div>
+                <div class="progress-bar" role="progressbar" aria-label="Form completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="progress"></div>
+                </div>
+            </div>
+
+        <form action="/predict" method="post">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="no_of_dependents">Number of Dependents</label>
+                        <input type="number" id="no_of_dependents" name=" no_of_dependents" min="0" required value="{{ form_data.get(' no_of_dependents', '') }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="income_annum">Annual Income</label>
+                        <input type="number" id="income_annum" name=" income_annum" min="0" required value="{{ form_data.get(' income_annum', '') }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="loan_amount">Loan Amount</label>
+                        <input type="number" id="loan_amount" name=" loan_amount" min="0" required value="{{ form_data.get(' loan_amount', '') }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="loan_term">Loan Term (months)</label>
+                        <input type="number" id="loan_term" name=" loan_term" min="0" required value="{{ form_data.get(' loan_term', '') }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="credit_score">Credit Score</label>
+                        <input type="number" id="credit_score" name=" cibil_score" min="0" max="900" required aria-describedby="credit-score-help" value="{{ form_data.get(' cibil_score', '') }}">
+                        <small id="credit-score-help">Enter a score from 300 to 900.</small>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="residential_assets_value">Residential Assets Value</label>
+                        <input type="number" id="residential_assets_value" name=" residential_assets_value" min="0" required value="{{ form_data.get(' residential_assets_value', '') }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="commercial_assets_value">Commercial Assets Value</label>
+                        <input type="number" id="commercial_assets_value" name=" commercial_assets_value" min="0" required value="{{ form_data.get(' commercial_assets_value', '') }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="luxury_assets_value">Luxury Assets Value</label>
+                        <input type="number" id="luxury_assets_value" name=" luxury_assets_value" min="0" required value="{{ form_data.get(' luxury_assets_value', '') }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="bank_asset_value">Bank Asset Value</label>
+                        <input type="number" id="bank_asset_value" name=" bank_asset_value" min="0" required value="{{ form_data.get(' bank_asset_value', '') }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="education">Education</label>
+                        <select id="education" name=" education_ Not Graduate" required>
+                            <option value="0" {% if form_data.get(' education_ Not Graduate') == '0' %}selected{% endif %}>Graduate</option>
+                            <option value="1" {% if form_data.get(' education_ Not Graduate') == '1' %}selected{% endif %}>Not Graduate</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="self_employed">Self Employed</label>
+                        <select id="self_employed" name=" self_employed_ Yes" required>
+                            <option value="1" {% if form_data.get(' self_employed_ Yes') == '1' %}selected{% endif %}>Yes</option>
+                            <option value="0" {% if form_data.get(' self_employed_ Yes') == '0' %}selected{% endif %}>No</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit">Get Prediction <span aria-hidden="true">&rarr;</span></button>
+            </form>
+            {% if result %}
+                <div class="result" role="status">
+                    <span class="result-label">Prediction</span>
+                    <h2>{{ result }}</h2>
+                    <p>This result is a model estimate, not a lending decision.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+        const fields = document.querySelectorAll('input[required], select[required]');
+        const progressBar = document.querySelector('.progress');
+        const progressTrack = document.querySelector('.progress-bar');
+        const progressLabel = document.querySelector('#progress-label');
+
+        function updateProgress() {
+            const completed = Array.from(fields).filter(field => field.value !== '').length;
+            const percentage = Math.round((completed / fields.length) * 100);
+            progressBar.style.width = percentage + '%';
+            progressTrack.setAttribute('aria-valuenow', percentage);
+            progressLabel.textContent = percentage + '% complete';
+        }
+
+        fields.forEach(field => {
+            field.addEventListener('input', updateProgress);
+            field.addEventListener('change', updateProgress);
+        });
+        updateProgress();
+    </script>
+</body>
+</html>
